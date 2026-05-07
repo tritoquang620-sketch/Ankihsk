@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HSK Anki">
+<meta name="theme-color" content="#111827">
+<link rel="manifest" href="manifest.json">
+<title>HSK Anki</title>
+<style>
+:root{
+  --bg:#f3f6fb;--card:#fff;--ink:#111827;--muted:#6b7280;--line:#e5e7eb;
+  --blue:#2563eb;--green:#16a34a;--red:#ef4444;--orange:#f97316;--purple:#7c3aed;
+  --shadow:0 16px 36px rgba(15,23,42,.10);--r:24px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;background:linear-gradient(180deg,#dbeafe,#f8fafc 45%,#eef2ff);color:var(--ink);overflow:hidden}
+.app{height:100dvh;max-width:520px;margin:auto;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px calc(env(safe-area-inset-bottom) + 8px)}
+.top{height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex:none}
+.title{font-size:23px;font-weight:950;letter-spacing:-.8px}
+.status{font-size:12px;font-weight:900;color:#1d4ed8;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.9);border-radius:999px;padding:8px 10px;max-width:50%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.screen{flex:1;min-height:0;overflow:hidden}
+.page{display:none;height:100%;overflow:hidden}
+.page.active{display:flex;flex-direction:column}
+.scroll{min-height:0;overflow:auto;padding:4px 1px 12px}
+.card{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.95);border-radius:var(--r);box-shadow:var(--shadow);padding:15px;margin-bottom:10px;backdrop-filter:blur(18px)}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpi{background:#f8fafc;border:1px solid var(--line);border-radius:18px;padding:10px;text-align:center}
+.kpi b{display:block;font-size:20px}.kpi span{font-size:11px;color:var(--muted);font-weight:850}
+.tabs,.chips{display:flex;gap:7px;overflow:auto;padding:2px 1px 10px;flex:none}
+.chip{border:0;border-radius:999px;background:#fff;color:#334155;box-shadow:0 8px 18px rgba(15,23,42,.08);padding:9px 12px;font-size:13px;font-weight:900;white-space:nowrap}
+.chip.on{background:#111827;color:#fff}
+.studyBox{flex:1;min-height:0;display:flex;flex-direction:column}
+.flash{flex:1;min-height:330px;background:rgba(255,255,255,.90);border:1px solid rgba(255,255,255,.95);box-shadow:var(--shadow);border-radius:30px;padding:16px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow:auto}
+.lv{align-self:center;margin:auto;background:#dbeafe;color:#1d4ed8;border-radius:999px;padding:7px 12px;font-weight:950;font-size:12px}
+.hanzi{font-size:58px;line-height:1.12;font-weight:950;margin:20px 0 8px;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+.py{font-size:21px;color:#2563eb;font-weight:900;margin:4px 0}
+.mean{font-size:22px;font-weight:950;line-height:1.25}
+.def{font-size:13px;color:#64748b;line-height:1.4;margin-top:6px}
+.ex{margin-top:12px;text-align:left;background:#f8fafc;border:1px solid #e5e7eb;border-radius:18px;padding:12px;line-height:1.45}
+.ex .cn{font-size:18px;font-weight:950}.ex .vi{color:#475569}.hint{font-size:13px;color:#64748b;font-weight:850;margin-top:10px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px;flex:none}
+.btn{border:0;border-radius:17px;padding:12px 8px;color:#fff;font-size:12px;font-weight:950}
+.red{background:var(--red)}.orange{background:var(--orange)}.green{background:var(--green)}.blue{background:var(--blue)}.dark{background:#111827}.gray{background:#64748b}.purple{background:var(--purple)}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.search{width:100%;border:1px solid var(--line);background:#fff;border-radius:17px;padding:12px 14px;font-size:15px;outline:none}
+.lessonGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.lesson{border:1px solid var(--line);background:#fff;border-radius:20px;padding:13px;text-align:left}
+.lesson b{font-size:16px}.lesson span{display:block;margin-top:4px;color:#64748b;font-size:12px;font-weight:800}
+.words{display:flex;flex-direction:column;gap:8px}
+.word{background:#fff;border:1px solid var(--line);border-radius:18px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.word b{font-size:23px;font-family:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}.word small{display:block;color:#2563eb;font-weight:900;margin-top:2px}.word span{font-size:13px;color:#475569}
+.empty{text-align:center;color:#64748b;font-weight:900;padding:30px 12px}
+.nav{height:72px;display:grid;grid-template-columns:repeat(5,1fr);gap:5px;background:rgba(255,255,255,.83);border:1px solid rgba(255,255,255,.95);border-radius:28px;box-shadow:0 -10px 30px rgba(15,23,42,.09);padding:8px;backdrop-filter:blur(18px);flex:none}
+.nav button{border:0;background:transparent;border-radius:21px;color:#64748b;font-size:11px;font-weight:950;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nav button.on{background:#111827;color:#fff}.ico{font-size:19px}
+.smallNote{font-size:13px;color:#64748b;line-height:1.45;margin:8px 0 0}
+.notice{font-size:13px;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:17px;padding:10px;line-height:1.35;margin-top:8px;font-weight:800}
+@media(max-width:380px){.hanzi{font-size:48px}.btn{font-size:11px;padding:10px 4px}.nav{height:68px}.title{font-size:21px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="title">HSK Anki</div>
+    <div class="status" id="loadStatus">Đang nạp tài liệu...</div>
+  </header>
+
+  <main class="screen">
+    <section class="page active" id="home">
+      <div class="scroll">
+        <div class="card">
+          <b style="font-size:22px">Từ vựng HSK1–HSK4</b>
+          <p class="smallNote">App gọn theo tab, không trải dài. Dữ liệu full HSK 2.0 được nạp từ file JSON khi chạy trên GitHub Pages.</p>
+          <div class="grid4" style="margin-top:12px">
+            <div class="kpi"><b id="kTotal">0</b><span>Tổng</span></div>
+            <div class="kpi"><b id="kDue">0</b><span>Ôn</span></div>
+            <div class="kpi"><b id="kHard">0</b><span>Khó</span></div>
+            <div class="kpi"><b id="kSeen">0</b><span>Đã học</span></div>
+          </div>
+          <div class="notice" id="dataNotice">Đang nạp bộ từ đầy đủ. Nếu mở offline, app sẽ dùng bộ dự phòng nhỏ.</div>
+        </div>
+        <div class="card">
+          <div class="row">
+            <button class="btn dark" onclick="openStudy('all')">Học tất cả</button>
+            <button class="btn blue" onclick="openDue()">Ôn hôm nay</button>
+          </div>
+        </div>
+        <div class="card">
+          <b>Bố cục tài liệu</b>
+          <p class="smallNote">Danh sách từ được chia thành từng bài 10 từ. Chọn HSK → chọn bài → chỉ hiện 10 từ, không cuộn dài.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="study">
+      <div class="chips" id="studyChips"></div>
+      <div class="studyBox">
+        <div class="flash" onclick="flip()">
+          <div>
+            <div class="lv" id="cardLevel">HSK</div>
+            <div class="hanzi" id="hanzi">加载中</div>
+            <div id="answer" style="display:none">
+              <div class="py" id="pinyin"></div>
+              <div class="mean" id="meaning"></div>
+              <div class="def" id="sourceMeaning"></div>
+              <div class="ex">
+                <div class="cn" id="exCn"></div>
+                <div class="py" id="exPy"></div>
+                <div class="vi" id="exVi"></div>
+              </div>
+            </div>
+          </div>
+          <div class="hint" id="hint">Bấm vào thẻ để lật</div>
+        </div>
+        <div class="actions">
+          <button class="btn red" onclick="rate(event,'again')">Quên</button>
+          <button class="btn orange" onclick="rate(event,'hard')">Khó</button>
+          <button class="btn green" onclick="rate(event,'good')">Nhớ</button>
+          <button class="btn blue" onclick="rate(event,'easy')">Rất nhớ</button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn gray" onclick="speakNow(event,'word')">Đọc từ</button>
+          <button class="btn purple" onclick="speakNow(event,'sentence')">Đọc câu</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="review">
+      <div class="scroll">
+        <div class="card">
+          <b>Ôn hôm nay</b>
+          <p class="smallNote">Chỉ gom những thẻ đến hạn theo lịch Anki.</p>
+          <button class="btn blue" style="width:100%;margin-top:8px" onclick="startDue()">Bắt đầu ôn</button>
+        </div>
+        <div class="words" id="dueList"></div>
+      </div>
+    </section>
+
+    <section class="page" id="library">
+      <div class="chips" id="libChips"></div>
+      <div class="card" style="margin-bottom:8px">
+        <input class="search" id="search" placeholder="Tìm Hán tự / pinyin / nghĩa..." oninput="renderLibrary()">
+      </div>
+      <div class="scroll">
+        <div id="lessonArea"></div>
+        <div class="words" id="wordArea"></div>
+      </div>
+    </section>
+
+    <section class="page" id="more">
+      <div class="scroll">
+        <div class="card">
+          <b>Từ khó</b>
+          <p class="smallNote">Các từ bấm Quên/Khó sẽ nằm ở đây.</p>
+          <button class="btn orange" style="width:100%;margin-top:8px" onclick="startHard()">Học từ khó</button>
+        </div>
+        <div class="words" id="hardList"></div>
+        <div class="card">
+          <b>Cài đặt</b>
+          <p class="smallNote">Tiến độ lưu trong máy bằng localStorage.</p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn red" onclick="resetProgress()">Reset</button>
+            <button class="btn dark" onclick="reloadFull()">Nạp lại dữ liệu</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button class="on" onclick="tab('home',this)"><span class="ico">⌂</span>Nhà</button>
+    <button onclick="tab('study',this)"><span class="ico">卡</span>Học</button>
+    <button onclick="tab('review',this)"><span class="ico">↻</span>Ôn</button>
+    <button onclick="tab('library',this)"><span class="ico">目</span>Tài liệu</button>
+    <button onclick="tab('more',this)"><span class="ico">⋯</span>Thêm</button>
+  </nav>
+</div>
+
+<script src="fallback-data.js"></script>
+<script>
+const RAW_BASE = "https://raw.githubusercontent.com/drkameleon/complete-hsk-vocabulary/main/wordlists/exclusive/old/";
+const LEVEL_URLS = [1,2,3,4].map(l => `${RAW_BASE}${l}.min.json`);
+
+let DATA = [];
+let progress = JSON.parse(localStorage.getItem("hsk_anki_progress_v2") || "{}");
+let currentLevel = "all", libLevel = "1", selectedLesson = null;
+let queue = [], idx = 0, flipped = false;
+
+const now = () => Date.now();
+const day = 86400000;
+function today(){return new Date().toISOString().slice(0,10)}
+function save(){localStorage.setItem("hsk_anki_progress_v2", JSON.stringify(progress)); stats();}
+function pOf(id){return progress[id] || {seen:0,hard:false,due:0,interval:0,ease:2.5};}
+function putP(id,p){progress[id]=p;save();}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a;}
+
+const viMap = {
+"love":"yêu, thích","eight":"số tám","father":"bố, ba","dad":"bố, ba","cup":"cái cốc, ly","Beijing":"Bắc Kinh","this":"cái này, này","not":"không","you're welcome":"không có gì","dish":"món ăn","vegetable":"rau","tea":"trà","eat":"ăn","taxi":"taxi","telephone":"gọi điện","big":"to, lớn","of":"của","point":"điểm, giờ","computer":"máy tính","television":"tivi","movie":"phim","thing":"đồ, thứ","all":"đều, tất cả","read":"đọc","sorry":"xin lỗi","many":"nhiều","how much":"bao nhiêu","son":"con trai","two":"số hai","restaurant":"nhà hàng","airplane":"máy bay","minute":"phút","happy":"vui","work":"làm việc, công việc","dog":"con chó","Chinese language":"tiếng Trung","good":"tốt, khỏe","drink":"uống","and":"và","very":"rất","behind":"phía sau","go back":"quay về","can":"có thể, biết làm","train station":"ga tàu","how many":"mấy, bao nhiêu","home":"nhà","to call":"gọi","today":"hôm nay","nine":"số chín","open":"mở","look":"nhìn, xem","see":"nhìn thấy","money":"tiền","come":"đến","teacher":"giáo viên","cold":"lạnh","inside":"bên trong","zero":"số không","six":"số sáu","mother":"mẹ","question tag":"trợ từ hỏi","buy":"mua","cat":"con mèo","it doesn't matter":"không sao","rice":"cơm","tomorrow":"ngày mai","name":"tên","that":"cái kia, kia","who":"ai","what":"cái gì","ten":"số mười","book":"sách","water":"nước","fruit":"trái cây","sleep":"ngủ","speak":"nói chuyện","four":"số bốn","age":"tuổi","he":"anh ấy","she":"cô ấy","weather":"thời tiết","listen":"nghe","student":"học sinh","I":"tôi","we":"chúng tôi, chúng ta","five":"số năm","like":"thích","down":"xuống","afternoon":"buổi chiều","rain":"mưa","now":"bây giờ","think":"nghĩ, muốn","small":"nhỏ","write":"viết","thank":"cảm ơn","week":"tuần","learn":"học","school":"trường học","one":"số một","clothes":"quần áo","doctor":"bác sĩ","hospital":"bệnh viện","chair":"ghế","have":"có","month":"tháng","at":"ở","goodbye":"tạm biệt","how":"thế nào","China":"Trung Quốc","noon":"buổi trưa","live":"sống, ở","table":"cái bàn","letter":"chữ","yesterday":"hôm qua","sit":"ngồi","do":"làm"
+};
+function cleanDef(s){return (s||"").replace(/\([^)]*\)/g,"").replace(/; */g,", ").replace(/\s+/g," ").trim();}
+function toVi(en, hanzi){
+  let e = cleanDef(en);
+  for(const k of Object.keys(viMap)){
+    if(e.toLowerCase().includes(k.toLowerCase())) return viMap[k];
+  }
+  return e || "Đang bổ sung nghĩa Việt";
+}
+function makeExample(hanzi, meaning){
+  return {
+    cn:`这个词是“${hanzi}”。`,
+    py:`Zhège cí shì “${hanzi}”.`,
+    vi:`Từ này là “${meaning}”.`
+  };
+}
+function normalizeEntry(entry, level, i){
+  const form = (entry.f && entry.f[0]) || {};
+  const tr = form.i || {};
+  const defs = form.m || [];
+  const en = defs[0] || "";
+  const meaning = toVi(en, entry.s);
+  const ex = makeExample(entry.s, meaning);
+  return {
+    id:`hsk${level}_${String(i+1).padStart(4,"0")}`,
+    level, hanzi:entry.s, pinyin:tr.y || "",
+    meaning, sourceMeaning:cleanDef(en),
+    example:ex.cn, examplePinyin:ex.py, exampleVi:ex.vi
+  };
+}
+async function loadFull(){
+  document.getElementById("loadStatus").textContent="Đang nạp full...";
+  try{
+    const packs = await Promise.all(LEVEL_URLS.map(u => fetch(u, {cache:"force-cache"}).then(r => {
+      if(!r.ok) throw new Error("fetch fail");
+      return r.json();
+    })));
+    DATA = packs.flatMap((arr,levelIndex) => arr.map((e,i)=>normalizeEntry(e, levelIndex+1, i)));
+    localStorage.setItem("hsk_full_cache_v2", JSON.stringify(DATA));
+    document.getElementById("loadStatus").textContent=`Đã nạp ${DATA.length} từ`;
+    document.getElementById("dataNotice").textContent=`Đã nạp bộ HSK1–HSK4 đầy đủ: ${DATA.length} từ. HSK sau chỉ gồm từ mới, không lặp cấp trước.`;
+  }catch(err){
+    const cached = localStorage.getItem("hsk_full_cache_v2");
+    if(cached){ DATA = JSON.parse(cached); document.getElementById("loadStatus").textContent=`Dùng cache ${DATA.length} từ`; document.getElementById("dataNotice").textContent="Đang dùng dữ liệu full đã lưu trong máy."; }
+    else { DATA = FALLBACK_DATA; document.getElementById("loadStatus").textContent="Dữ liệu dự phòng"; document.getElementById("dataNotice").textContent="Không nạp được mạng. Đang dùng bộ dự phòng nhỏ. Khi đưa lên GitHub Pages và có mạng, app sẽ tự nạp full HSK1–HSK4."; }
+  }
+  init();
+}
+function init(){
+  chips("studyChips", currentLevel, setStudyLevel);
+  chips("libChips", libLevel, setLibLevel, false);
+  startStudy();
+  renderLibrary();
+  renderDue();
+  renderHard();
+  stats();
+}
+function chips(id, active, cb, includeAll=true){
+  const vals = includeAll ? ["all",1,2,3,4] : [1,2,3,4];
+  document.getElementById(id).innerHTML = vals.map(v=>`<button class="chip ${String(active)==String(v)?"on":""}" onclick="${cb.name}('${v}')">${v==="all"?"Tất cả":"HSK"+v}</button>`).join("");
+}
+function setStudyLevel(v){currentLevel=v;chips("studyChips",currentLevel,setStudyLevel);startStudy();}
+function setLibLevel(v){libLevel=v;selectedLesson=null;chips("libChips",libLevel,setLibLevel,false);renderLibrary();}
+function tab(id, btn){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  document.querySelectorAll(".nav button").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");
+  if(id==="review")renderDue();
+  if(id==="more")renderHard();
+  if(id==="library")renderLibrary();
+}
+function openStudy(lv){currentLevel=lv;document.querySelectorAll(".nav button")[1].click();setStudyLevel(lv);}
+function openDue(){document.querySelectorAll(".nav button")[2].click();}
+function byLevel(lv){return DATA.filter(c=>lv==="all"||String(c.level)===String(lv));}
+function dueCards(){return DATA.filter(c=>pOf(c.id).due<=now());}
+function hardCards(){return DATA.filter(c=>pOf(c.id).hard);}
+function startStudy(custom=null){queue=shuffle([...(custom||byLevel(currentLevel))]);idx=0;showCard();}
+function startDue(){const q=dueCards();if(!q.length)return alert("Hôm nay chưa có thẻ cần ôn.");document.querySelectorAll(".nav button")[1].click();startStudy(q);}
+function startHard(){const q=hardCards();if(!q.length)return alert("Chưa có từ khó.");document.querySelectorAll(".nav button")[1].click();startStudy(q);}
+function showCard(){
+  flipped=false;
+  const c=queue[idx];
+  const ans=document.getElementById("answer");
+  if(!c){document.getElementById("cardLevel").textContent="Xong";document.getElementById("hanzi").textContent="完成";ans.style.display="none";document.getElementById("hint").textContent="Bạn đã học xong nhóm này";return;}
+  document.getElementById("cardLevel").textContent="HSK "+c.level;
+  document.getElementById("hanzi").textContent=c.hanzi;
+  document.getElementById("pinyin").textContent=c.pinyin;
+  document.getElementById("meaning").textContent=c.meaning;
+  document.getElementById("sourceMeaning").textContent=c.sourceMeaning ? "Nghĩa gốc: " + c.sourceMeaning : "";
+  document.getElementById("exCn").textContent=c.example;
+  document.getElementById("exPy").textContent=c.examplePinyin;
+  document.getElementById("exVi").textContent=c.exampleVi;
+  ans.style.display="none";
+  document.getElementById("hint").textContent=`${idx+1}/${queue.length} · Bấm vào thẻ để lật`;
+}
+function flip(){if(!queue[idx])return;flipped=!flipped;document.getElementById("answer").style.display=flipped?"block":"none";document.getElementById("hint").textContent=flipped?"Chọn mức độ nhớ":"Bấm vào thẻ để lật";}
+function rate(e,type){
+  e.stopPropagation();
+  const c=queue[idx]; if(!c)return;
+  const p=pOf(c.id); p.seen=(p.seen||0)+1; p.last=today();
+  if(type==="again"){p.interval=0;p.due=now()+5*60000;p.hard=true;p.ease=Math.max(1.3,(p.ease||2.5)-.25);}
+  if(type==="hard"){p.interval=Math.max(1,Math.round((p.interval||1)*1.2));p.due=now()+p.interval*day;p.hard=true;p.ease=Math.max(1.3,(p.ease||2.5)-.1);}
+  if(type==="good"){p.interval=p.interval?Math.round(p.interval*(p.ease||2.5)):3;p.due=now()+p.interval*day;p.hard=false;}
+  if(type==="easy"){p.interval=p.interval?Math.round(p.interval*(p.ease||2.5)+4):7;p.due=now()+p.interval*day;p.hard=false;p.ease=(p.ease||2.5)+.15;}
+  putP(c.id,p); idx++; showCard();
+}
+function speakNow(e,mode){e.stopPropagation();const c=queue[idx];if(!c)return;speak(mode==="word"?c.hanzi:c.example);}
+function speak(t){
+  if(!("speechSynthesis" in window))return alert("Máy này không hỗ trợ phát âm.");
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t); u.lang="zh-CN"; u.rate=.85;
+  const v=speechSynthesis.getVoices().find(x=>/zh|Chinese|Mandarin|中文|普通话/i.test(x.lang+" "+x.name));
+  if(v)u.voice=v; speechSynthesis.speak(u);
+}
+if("speechSynthesis" in window) speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices();
+
+function renderLibrary(){
+  const q=(document.getElementById("search")?.value||"").toLowerCase().trim();
+  const all=byLevel(libLevel).filter(c=>!q || (c.hanzi+c.pinyin+c.meaning+c.sourceMeaning).toLowerCase().includes(q));
+  if(q){
+    document.getElementById("lessonArea").innerHTML="";
+    document.getElementById("wordArea").innerHTML=all.map(wordHTML).join("") || `<div class="empty">Không tìm thấy từ.</div>`;
+    return;
+  }
+  if(selectedLesson===null){
+    const lessons=Math.ceil(all.length/10);
+    document.getElementById("lessonArea").innerHTML=`<div class="lessonGrid">`+Array.from({length:lessons},(_,i)=>{
+      const start=i*10+1,end=Math.min((i+1)*10,all.length);
+      return `<button class="lesson" onclick="selectLesson(${i})"><b>Bài ${i+1}</b><span>Từ ${start}–${end}</span></button>`;
+    }).join("")+`</div>`;
+    document.getElementById("wordArea").innerHTML="";
+  }else{
+    const part=all.slice(selectedLesson*10, selectedLesson*10+10);
+    document.getElementById("lessonArea").innerHTML=`<button class="chip on" onclick="selectedLesson=null;renderLibrary()">← Danh sách bài</button>`;
+    document.getElementById("wordArea").innerHTML=part.map(wordHTML).join("");
+  }
+}
+function selectLesson(i){selectedLesson=i;renderLibrary();}
+function wordHTML(c){return `<div class="word" onclick="speak('${c.hanzi.replaceAll("'","")}')"><div><b>${c.hanzi}</b><small>${c.pinyin} · HSK${c.level}</small><span>${c.meaning}</span></div><button class="chip">Đọc</button></div>`;}
+function renderDue(){const a=dueCards();document.getElementById("dueList").innerHTML=a.length?a.slice(0,80).map(wordHTML).join(""):`<div class="empty">Chưa có thẻ cần ôn.</div>`;}
+function renderHard(){const a=hardCards();document.getElementById("hardList").innerHTML=a.length?a.slice(0,80).map(wordHTML).join(""):`<div class="empty">Chưa có từ khó.</div>`;}
+function stats(){
+  document.getElementById("kTotal").textContent=DATA.length;
+  document.getElementById("kDue").textContent=dueCards().length;
+  document.getElementById("kHard").textContent=hardCards().length;
+  document.getElementById("kSeen").textContent=Object.values(progress).filter(x=>x.seen>0).length;
+}
+function resetProgress(){if(confirm("Xóa toàn bộ tiến độ học?")){progress={};save();renderDue();renderHard();alert("Đã reset.");}}
+function reloadFull(){localStorage.removeItem("hsk_full_cache_v2");loadFull();}
+loadFull();
+</script>
+</body>
+</html>
